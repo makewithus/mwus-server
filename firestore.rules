@@ -1,0 +1,69 @@
+rules_version = '2';
+
+// Data model (Spark plan: Auth + Firestore only; no Functions, no Storage).
+//
+// products/{productId}
+//   title, type, desc: string; price: int (paise); currency: "INR"; image: URL string ("" if none);
+//   active: bool; sort: int; createdAt, updatedAt: timestamp
+// products/{productId}/private/delivery
+//   url: download link (Drive / Dropbox ...); notes: string. Readable only by admins and paid buyers.
+// orders/{uid}_{productId}            deterministic ID: one order per buyer per product
+//   uid, email, productId, title: string; amount: int (paise); currency: "INR";
+//   status: "pending" | "paid" | "rejected";
+//   provider, providerPaymentId, providerOrderId: null until a payment provider (Razorpay) is added;
+//   createdAt, updatedAt: timestamp
+// admins/{uid}                        empty doc, created by hand in the console; its existence grants admin
+// settings/shop                       upiId, bankDetails, instructions: string
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function paidBuyer(productId) {
+      let order = /databases/$(database)/documents/orders/$(request.auth.uid + '_' + productId);
+      return signedIn() && exists(order) && get(order).data.status == 'paid';
+    }
+
+    function validNewOrder(orderId) {
+      let d = request.resource.data;
+      let fields = ['uid', 'email', 'productId', 'title', 'amount', 'currency', 'status',
+                    'provider', 'providerPaymentId', 'providerOrderId', 'createdAt', 'updatedAt'];
+      let p = get(/databases/$(database)/documents/products/$(d.productId)).data;
+      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+        && orderId == request.auth.uid + '_' + d.productId
+        && d.uid == request.auth.uid
+        && d.email == request.auth.token.email
+        && d.status == 'pending'
+        && d.provider == null && d.providerPaymentId == null && d.providerOrderId == null
+        && p.active == true
+        && d.amount == p.price && d.currency == p.currency && d.title == p.title
+        && d.createdAt == request.time && d.updatedAt == request.time;
+    }
+
+    match /products/{productId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if isAdmin();
+
+      match /private/{docId} {
+        allow read: if isAdmin() || (docId == 'delivery' && paidBuyer(productId));
+        allow write: if isAdmin();
+      }
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && validNewOrder(orderId);
+      allow update, delete: if isAdmin();
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /settings/shop {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

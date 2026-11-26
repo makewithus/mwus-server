@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://makewithus.in/</loc><lastmod>2026-10-25</lastmod><priority>1.0</priority><image:image><image:loc>https://makewithus.in/thumbnail.jpg</image:loc></image:image></url>
   <url><loc>https://makewithus.in/about</loc><lastmod>2026-10-25</lastmod><priority>0.9</priority></url>
+  <url><loc>https://makewithus.in/shop</loc><lastmod>2026-11-19</lastmod><priority>0.8</priority></url>
   <url><loc>https://makewithus.in/work/aupulens</loc><lastmod>2026-10-25</lastmod><priority>0.8</priority><image:image><image:loc>https://makewithus.in/media/aupulens/aupulens.webp</image:loc></image:image><image:image><image:loc>https://makewithus.in/media/aupulens/erp.webp</image:loc></image:image></url>
   <url><loc>https://makewithus.in/work/dkju</loc><lastmod>2026-10-25</lastmod><priority>0.8</priority><image:image><image:loc>https://makewithus.in/media/dkju/dkjuhero.webp</image:loc></image:image></url>
   <url><loc>https://makewithus.in/work/zolvex</loc><lastmod>2026-10-25</lastmod><priority>0.8</priority><image:image><image:loc>https://makewithus.in/media/zolvex/herozolvex.webp</image:loc></image:image><image:image><image:loc>https://makewithus.in/media/zolvex/protrait.webp</image:loc></image:image></url>
