@@ -3,7 +3,7 @@ rules_version = '2';
 // Data model (Spark plan: Auth + Firestore only; no Functions, no Storage).
 //
 // products/{productId}
-//   title, type, desc: string; price: int (paise); currency: "INR"; image: URL string ("" if none);
+//   title, type, desc: string; price: int (paise); currency: "INR"; image: URL string ("" if none); whopUrl: Whop checkout URL ("" or missing if none);
 //   active: bool; sort: int; createdAt, updatedAt: timestamp
 // products/{productId}/private/delivery
 //   url: download link (Drive / Dropbox ...); notes: string. Readable only by admins and paid buyers.

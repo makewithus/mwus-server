@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5">
+    <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=5,viewport-fit=cover">
     <link rel="canonical" href="https://makewithus.in/shop">
     <title>Shop — makewithus®</title>
     <meta name="theme-color" content="#000000">
@@ -21,52 +21,90 @@
         :root { --g: 1rem; --m: 1rem; --ease: cubic-bezier(.16,1,.3,1); }
         html { font-size: .694444vw; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: none; }
         @media (max-width: 768px) { html { font-size: 3.125vw; } }
+        html:has(.sh-dt[open]) { overflow: hidden; }
         * { font: inherit; margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: Obys, serif; font-size: 1.1rem; line-height: 1.2; letter-spacing: -.01em; background: #fff; color: #000; }
         a { color: inherit; text-decoration: none; }
         img, svg { display: block; max-width: 100%; }
-        button { color: inherit; background: none; border: 0; cursor: pointer; }
+        button { color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
         :focus-visible { outline: 1px solid #000; outline-offset: 2px; }
 
-        /* header: same layout as the rest of the site */
+        /* header: same layout as the rest of the site; Contact moved to the bottom-left on this page */
         #header { position: fixed; top: var(--m); left: var(--m); right: var(--m); z-index: 10; display: flex; justify-content: space-between; align-items: flex-start; color: #fff; mix-blend-mode: difference; }
         #header-title svg { height: 1.25rem; width: auto; }
         #header-right { display: flex; gap: 4rem; }
-        #header-menu { display: flex; }
+        #header-menu, #sh-auth { display: flex; }
+        #sh-auth { gap: 1.6rem; }
         #header-menu > a:not(:last-child)::after { content: ",\00a0"; }
-        #header-menu span, #header-contact { position: relative; }
-        #header-menu span::after, #header-contact::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; border-bottom: 1.34px solid; transform: scaleX(0); transform-origin: right; transition: transform .8s var(--ease); }
-        #header-menu a:hover span::after, #header-menu a.is-on span::after, #header-contact:hover::after { transform: scaleX(1); transform-origin: left; }
-        @media (max-width: 768px) { #header { flex-direction: column; gap: 1rem; } #header-right { gap: 2rem; } #header-time { display: none; } }
+        #header-menu span, #sh-auth span, #header-contact span { position: relative; }
+        #header-menu span::after, #sh-auth span::after, #header-contact span::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; border-bottom: 1.34px solid; transform: scaleX(0); transform-origin: right; transition: transform .8s var(--ease); }
+        #header-menu a:hover span::after, #header-menu a.is-on span::after, #sh-auth :hover > span::after, #header-contact:hover span::after { transform: scaleX(1); transform-origin: left; }
+        #header-contact { position: fixed; left: var(--m); bottom: calc(var(--m) + env(safe-area-inset-bottom)); z-index: 10; color: #fff; mix-blend-mode: difference; padding: .6rem 0; }
+        /* contact drawer opens from the left on this page (body: beats the drawer's own sheet, which loads later) */
+        body #contact-drawer { left: 0; right: auto; border-left: 0; border-right: 1px solid rgba(0,0,0,.12); box-shadow: 20px 0 60px rgba(0,0,0,.15); transform: translate3d(-101%,0,0); }
+        body #contact-drawer.is-active { transform: none; }
 
         main { padding: 12rem var(--m) 0; min-height: 100svh; display: flex; flex-direction: column; }
         .sh-hd { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--g); padding-bottom: 5rem; }
         .sh-hd h1 { grid-column: 1 / 8; font-size: 4rem; line-height: 1.05; letter-spacing: -.03em; }
         .sh-hd p { grid-column: 9 / 13; color: #666; align-self: end; line-height: 1.45; }
 
-        .sh-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4rem var(--g); }
-        .sh-i { display: flex; flex-direction: column; gap: 1rem; }
-        .sh-i figure { aspect-ratio: 4 / 5; background: rgba(0,0,0,.06); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #c9c9c9; font-size: 4rem; letter-spacing: -.03em; }
-        .sh-i img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(.85); opacity: .7; transform: scale(1.04); transition: filter .6s var(--ease), opacity .6s var(--ease), transform 1.6s var(--ease); }
-        .sh-i:hover img { filter: none; opacity: 1; transform: scale(1); }
-        .sh-meta { display: flex; justify-content: space-between; gap: var(--g); padding-top: .8rem; border-top: 1px solid rgba(0,0,0,.12); }
+        /* showcase cards */
+        .sh-list { display: grid; grid-template-columns: 1fr 1fr; gap: var(--g); }
+        .sh-c { display: flex; flex-direction: column; gap: 1rem; width: 100%; }
+        .sh-c figure, .sh-dt figure { background: rgba(0,0,0,.06); overflow: hidden; display: flex; align-items: center; justify-content: center; color: #c9c9c9; letter-spacing: -.03em; }
+        .sh-c figure { aspect-ratio: 16 / 11; font-size: 8rem; }
+        .sh-c img, .sh-dt img { width: 100%; height: 100%; object-fit: cover; }
+        .sh-c img { filter: grayscale(1) contrast(.85); opacity: .75; transform: scale(1.06); transition: filter .8s var(--ease), opacity .8s var(--ease), transform 1.6s var(--ease); }
+        .sh-c:hover img, .sh-c:focus-visible img { filter: none; opacity: 1; transform: scale(1); }
+        .sh-c-cap { display: grid; grid-template-columns: 4rem 1fr auto; gap: var(--g); padding-top: .8rem; border-top: 1px solid rgba(0,0,0,.12); }
+        .sh-c-cap > :not(:nth-child(2)) { color: #666; }
+        .sh-empty { color: #666; }
+
+        /* full-screen product overview */
+        .sh-dt { border: 0; padding: 0; margin: 0; width: 100vw; height: 100svh; max-width: none; max-height: none; background: #fff; color: #000; }
+        .sh-dt[open] { display: grid; grid-template-columns: 7fr 5fr; }
+        .sh-dt::backdrop { background: none; }
+        .sh-dt figure { height: 100svh; font-size: 16rem; }
+        .sh-dt-in { padding: 8rem 3rem 3rem; display: flex; flex-direction: column; gap: 2rem; overflow-y: auto; }
+        .sh-dt-in > * { animation: sh-up 1s var(--ease) both .25s; }
+        .sh-dt-in > :nth-child(2) { animation-delay: .32s; }
+        .sh-dt-in > :nth-child(3) { animation-delay: .39s; }
+        .sh-dt-in > :nth-child(4) { animation-delay: .46s; }
+        @keyframes sh-up { from { opacity: 0; transform: translateY(2rem); } }
         .sh-type { color: #666; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
-        .sh-desc { color: #666; font-size: 1.02rem; line-height: 1.45; }
+        .sh-dt h2 { font-size: 4.4rem; line-height: 1; letter-spacing: -.03em; }
+        .sh-desc { color: #666; font-size: 1.2rem; line-height: 1.45; white-space: pre-line; max-width: 36em; }
+        .sh-dt-ft { margin-top: auto; padding-top: 1.6rem; border-top: 1px solid rgba(0,0,0,.12); display: flex; justify-content: space-between; align-items: center; gap: var(--g); flex-wrap: wrap; }
+        .sh-price { font-size: 2rem; letter-spacing: -.02em; }
+        .sh-dt-x { position: absolute; top: var(--m); right: var(--m); padding: .6rem 0; }
+        .sh-dt-x:hover { color: #666; }
+        ::view-transition-group(sh-hero) { animation-duration: .9s; animation-timing-function: cubic-bezier(.16,1,.3,1); }
+        ::view-transition-old(sh-hero), ::view-transition-new(sh-hero) { height: 100%; object-fit: cover; }
+        ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .5s; }
+
         .sh-buy { align-self: flex-start; background: #000; color: #fff; padding: .9rem 1.4rem; font-size: 1.05rem; transition: background .3s; }
         .sh-buy:hover { background: #262626; }
         .sh-buy[aria-disabled="true"] { background: #fff; color: #666; border: 1px solid rgba(0,0,0,.18); pointer-events: none; }
-        .sh-empty { color: #666; }
 
-        footer { margin-top: auto; padding: 15rem 0 var(--m); display: flex; justify-content: space-between; color: #707070; }
+        footer { margin-top: auto; padding: 15rem 0 var(--m); display: flex; justify-content: flex-end; gap: 4rem; color: #707070; }
 
-        @media (max-width: 1100px) { .sh-list { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 768px) {
+            #header { flex-direction: column; gap: 1rem; } #header-right { gap: 2rem; } #header-time { display: none; }
             main { padding-top: 9rem; }
             .sh-hd { display: block; } .sh-hd h1 { font-size: 2.6rem; margin-bottom: 1.5rem; }
-            .sh-list { grid-template-columns: 1fr 1fr; gap: 3rem var(--g); }
-            footer { flex-direction: column; gap: .5rem; padding-top: 8rem; }
+            .sh-list { grid-template-columns: 1fr; gap: 3rem; }
+            .sh-c figure { aspect-ratio: 4 / 3; }
+            .sh-dt[open] { display: block; overflow-y: auto; overscroll-behavior: contain; }
+            .sh-dt figure { height: 58svh; font-size: 10rem; }
+            .sh-dt-in { padding: 2rem var(--m) calc(3rem + env(safe-area-inset-bottom)); overflow: visible; }
+            .sh-dt h2 { font-size: 3rem; }
+            .sh-dt-x { background: #fff; padding: .8rem 1.2rem; top: calc(var(--m) + env(safe-area-inset-top)); }
+            .sh-dt-act, .sh-dt-act .sh-buy, .sh-dt-act .sh-row > * { width: 100%; text-align: center; }
+            .sh-dt-act .sh-buy { padding: 1.1rem 1.4rem; }
+            footer { flex-direction: column; align-items: flex-end; text-align: right; gap: .5rem; padding: 8rem 0 calc(var(--m) + 3rem); }
         }
-        @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
+        @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation: none !important; } }
     </style>
 </head>
 
@@ -84,11 +122,12 @@
     <path d="M451.76 38.57C448.98 38.09 439.80 37.81 439.89 31.49C439.89 28.33 442.57 24.89 450.04 24.89C459.32 24.89 461.71 28.24 461.71 32.83L470.42 32.83C470.52 26.90 467.94 17.42 450.42 17.42C436.54 17.42 432.14 24.02 431.95 31.20C431.66 42.78 440.75 44.51 450.23 46.04C460.28 47.67 464.01 48.43 464.01 54.27C464.01 57.43 461.62 60.78 451.57 60.78C438.84 60.78 439.22 53.98 439.22 51.88L430.51 51.88C430.32 56.09 431.66 68.15 452.14 68.15C462.48 68.15 472.43 64.80 472.43 54.46C472.43 41.06 462.58 40.58 451.76 38.57" fill="currentColor"></path>
 </svg></a>
         <div id="header-right">
-            <div id="header-menu"><a href="/"><span>Work</span></a><a href="/about"><span>About</span></a><a href="/shop" class="is-on" aria-current="page"><span>Shop</span></a><a href="/account" id="sh-acct"><span>Sign in</span></a></div>
+            <div id="header-menu"><a href="/"><span>Work</span></a><a href="/about"><span>About</span></a><a href="/shop" class="is-on" aria-current="page"><span>Shop</span></a></div>
             <div id="header-time"><span>IST 00:00 AM</span></div>
-            <div id="header-contact_"><button id="header-contact" data-email="contact@makewithus.in">Contact</button></div>
+            <div id="sh-auth"><button type="button" data-auth="login"><span>Log in</span></button><button type="button" data-auth="signup"><span>Sign up</span></button></div>
         </div>
     </header>
+    <button id="header-contact" type="button" data-email="contact@makewithus.in"><span>Contact</span></button>
 
     <main>
         <section class="sh-hd">
@@ -104,7 +143,7 @@
         import { db, auth, esc, inr, safeUrl, openModal, openSignIn, onAuthStateChanged, collection, query, where, getDocs, doc, getDoc, setDoc, serverTimestamp } from '/js/shop.js';
 
         const list = document.getElementById('sh-list');
-        let products = [], orders = {}, links = {}, settings;
+        let products = [], orders = {}, links = {}, settings, cur = null;
 
         const action = p => {
             const o = orders[p.id];
@@ -113,17 +152,58 @@
                 : '<a class="sh-buy" href="/account">Owned → Account</a>';
             if (o?.status === 'pending') return `<button type="button" class="sh-buy" data-pay="${esc(p.id)}">Payment pending</button>`;
             if (o?.status === 'rejected') return '<span class="sh-buy" aria-disabled="true">Order rejected</span>';
-            return `<button type="button" class="sh-buy" data-buy="${esc(p.id)}">Buy</button>`;
+            const buy = `<button type="button" class="sh-buy" data-buy="${esc(p.id)}">Buy</button>`;
+            // Whop purchases are fulfilled by Whop; nothing is written to Firestore for them.
+            return safeUrl(p.whopUrl) ? `<div class="sh-row">${buy}<a class="sh-buy" href="${esc(p.whopUrl)}" target="_blank" rel="noopener">Buy on Whop</a></div>` : buy;
         };
 
-        const render = () => list.innerHTML = products.length ? products.map(p => `
-            <article class="sh-i">
-                <figure>${safeUrl(p.image) ? `<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy">` : `<span aria-hidden="true">${esc(String(p.title ?? '').charAt(0))}</span>`}</figure>
-                <div class="sh-meta"><h2>${esc(p.title)}</h2><span>${inr(p.price)}</span></div>
-                <span class="sh-type">${esc(p.type)}</span>
-                <p class="sh-desc">${esc(p.desc)}</p>
-                ${action(p)}
-            </article>`).join('') : '<p class="sh-empty">New products are on the way.</p>';
+        const thumb = (p, alt) => safeUrl(p.image) ? `<img src="${esc(p.image)}" alt="${esc(alt)}">` : `<span aria-hidden="true">${esc(String(p.title ?? '').charAt(0))}</span>`;
+
+        const render = () => {
+            list.innerHTML = products.length ? products.map((p, i) => `
+                <button type="button" class="sh-c" data-open="${esc(p.id)}" aria-haspopup="dialog">
+                    <figure>${thumb(p, '')}</figure>
+                    <span class="sh-c-cap"><span>${String(i + 1).padStart(2, '0')}</span><span>${esc(p.title)}</span><span>${esc(p.type)}</span></span>
+                </button>`).join('') : '<p class="sh-empty">New products are on the way.</p>';
+            const act = document.querySelector('.sh-dt-act');
+            if (cur && act) act.innerHTML = action(cur);
+        };
+
+        // Card → full-screen morph via View Transitions; without support (or with reduced motion) it opens instantly.
+        const morph = fn => document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches
+            ? document.startViewTransition(fn).finished : (fn(), Promise.resolve());
+        const cardFig = id => list.querySelector(`[data-open="${CSS.escape(id)}"] figure`);
+        const hero = (off, on) => { if (off) off.style.viewTransitionName = ''; if (on) on.style.viewTransitionName = 'sh-hero'; };
+
+        function openDetail(p) {
+            const d = document.createElement('dialog');
+            d.className = 'sh-dt';
+            d.setAttribute('aria-label', p.title);
+            d.innerHTML = `
+                <figure>${thumb(p, p.title)}</figure>
+                <div class="sh-dt-in">
+                    <span class="sh-type">${esc(p.type)}</span>
+                    <h2>${esc(p.title)}</h2>
+                    <p class="sh-desc">${esc(p.desc)}</p>
+                    <div class="sh-dt-ft"><span class="sh-price">${inr(p.price)}</span><div class="sh-dt-act">${action(p)}</div></div>
+                </div>
+                <button type="button" class="sh-dt-x">Close</button>`;
+            document.body.append(d);
+            const fig = d.querySelector('figure'), from = cardFig(p.id);
+            cur = p;
+            hero(null, from);
+            morph(() => { hero(from, fig); d.showModal(); });
+            let closing = false;
+            const close = () => {
+                if (closing) return;
+                closing = true;
+                const to = cardFig(p.id);
+                morph(() => { hero(fig, to); d.close(); }).then(() => hero(to, null));
+            };
+            d.querySelector('.sh-dt-x').onclick = close;
+            d.addEventListener('cancel', e => { e.preventDefault(); close(); });
+            d.addEventListener('close', () => { d.remove(); if (cur === p) cur = null; });
+        }
 
         async function loadOrders(u) {
             orders = {}; links = {};
@@ -177,7 +257,9 @@
             };
         }
 
-        list.addEventListener('click', async e => {
+        document.addEventListener('click', async e => {
+            const c = e.target.closest('[data-open]');
+            if (c) return openDetail(products.find(x => x.id === c.dataset.open));
             const b = e.target.closest('[data-buy], [data-pay]');
             if (!b) return;
             const p = products.find(x => x.id === (b.dataset.buy ?? b.dataset.pay));

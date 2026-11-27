@@ -1,4 +1,4 @@
-// Shared code for shop.html, account.html and shop-admin.html.
+// Shared code for shop/index.html, account.html and shop-admin.html.
 // Pages import Firebase only through this file, so the SDK version is pinned in one place.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import {
@@ -45,12 +45,22 @@ document.head.insertAdjacentHTML('beforeend', `<style>
     .sh-dl dt { color: #666; }
     .sh-dl dd { white-space: pre-line; overflow-wrap: anywhere; }
     .sh-buy:disabled { opacity: .5; cursor: default; }
+    .sh-side { margin: 0 0 0 auto; height: 100svh; max-height: none; width: min(34rem, 100vw); padding: 2.4rem 2.4rem calc(2.4rem + env(safe-area-inset-bottom)); }
+    .sh-side[open] { display: flex; flex-direction: column; gap: 1.6rem; animation: sh-side .7s cubic-bezier(.16,1,.3,1); }
+    .sh-side h2 { margin-bottom: 0; }
+    .sh-side .sh-buy { align-self: stretch; text-align: center; }
+    .sh-side-ft { margin-top: auto; padding-top: 1.6rem; border-top: 1px solid rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 1rem; color: #666; }
+    .sh-buy.sh-ghost, .sh-buy.sh-ghost:hover { background: #fff; color: #000; border: 1px solid #000; }
+    .sh-buy.sh-ghost:hover { background: #f2f2f2; }
+    @keyframes sh-side { from { transform: translateX(100%); } }
+    @media (prefers-reduced-motion: reduce) { .sh-side[open] { animation: none; } }
 </style>`);
 
 // Opens a modal <dialog> with the given (already escaped) HTML; removed from the DOM on close.
-export function openModal(html, label) {
+// cls 'sh-side' turns it into a right-hand drawer.
+export function openModal(html, label, cls = '') {
     const d = document.createElement('dialog');
-    d.className = 'sh-dlg';
+    d.className = `sh-dlg ${cls}`;
     d.setAttribute('aria-label', label);
     d.innerHTML = `<button type="button" class="sh-x">Close</button>${html}`;
     d.querySelector('.sh-x').onclick = () => d.close();
@@ -74,35 +84,49 @@ const AUTH_ERR = {
     'auth/popup-blocked': 'Your browser blocked the sign-in window. Allow pop-ups and try again.',
 };
 
-// Resolves with the signed-in user, or null if the dialog is closed first.
-export function openSignIn() {
+// Resolves with the signed-in user, or null if the drawer is closed first. mode: 'login' | 'signup'.
+export function openSignIn(mode = 'login') {
     if (auth.currentUser) return Promise.resolve(auth.currentUser);
     return new Promise(resolve => {
         const d = openModal(`
-            <h2>Sign in</h2>
-            <div class="sh-stack">
-                <button type="button" class="sh-buy" data-google>Continue with Google</button>
-                <form class="sh-f" novalidate>
-                    <label>Email<input type="email" name="email" required autocomplete="email"></label>
-                    <label>Password<input type="password" name="password" required minlength="6" autocomplete="current-password"></label>
-                    <div class="sh-row">
-                        <button class="sh-buy">Sign in</button>
-                        <button type="button" class="sh-link" data-create>Create account</button>
-                        <button type="button" class="sh-link" data-reset>Forgot password?</button>
-                    </div>
-                </form>
-                <p class="sh-msg" role="status" aria-live="polite"></p>
-            </div>`, 'Sign in');
+            <h2></h2>
+            <form class="sh-f" novalidate>
+                <label>Email<input type="email" name="email" required autocomplete="email"></label>
+                <label>Password<input type="password" name="password" required minlength="6"></label>
+                <button class="sh-buy" data-submit></button>
+                <div class="sh-row">
+                    <button type="button" class="sh-link" data-switch></button>
+                    <button type="button" class="sh-link" data-reset>Forgot password?</button>
+                </div>
+            </form>
+            <p class="sh-msg" role="status" aria-live="polite"></p>
+            <div class="sh-side-ft"><span>Or</span><button type="button" class="sh-buy sh-ghost" data-google>Continue with Google</button></div>`, 'Log in', 'sh-side');
         const f = d.querySelector('form'), msg = d.querySelector('.sh-msg');
         const say = t => { msg.textContent = t; msg.style.color = '#000'; };
+        const set = m => {
+            mode = m;
+            const up = m === 'signup', t = up ? 'Sign up' : 'Log in';
+            d.querySelector('h2').textContent = t;
+            d.setAttribute('aria-label', t);
+            d.querySelector('[data-submit]').textContent = up ? 'Create account' : 'Log in';
+            d.querySelector('[data-switch]').textContent = up ? 'Have an account? Log in' : 'New here? Sign up';
+            d.querySelector('[data-reset]').hidden = up;
+            f.password.autocomplete = up ? 'new-password' : 'current-password';
+            say('');
+        };
+        set(mode);
         const run = async fn => {
             say('');
             try { await fn(); } catch (e) { if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') say(AUTH_ERR[e.code] ?? 'Something went wrong. Try again.'); }
         };
-        const valid = () => f.reportValidity();
+        d.querySelector('[data-switch]').onclick = () => set(mode === 'signup' ? 'login' : 'signup');
         d.querySelector('[data-google]').onclick = () => run(() => signInWithPopup(auth, new GoogleAuthProvider()));
-        f.onsubmit = e => { e.preventDefault(); if (valid()) run(() => signInWithEmailAndPassword(auth, f.email.value.trim(), f.password.value)); };
-        d.querySelector('[data-create]').onclick = () => { if (valid()) run(() => createUserWithEmailAndPassword(auth, f.email.value.trim(), f.password.value)); };
+        f.onsubmit = e => {
+            e.preventDefault();
+            if (!f.reportValidity()) return;
+            const signIn = mode === 'signup' ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
+            run(() => signIn(auth, f.email.value.trim(), f.password.value));
+        };
         d.querySelector('[data-reset]').onclick = () => {
             if (!f.email.reportValidity()) return;
             run(async () => { await sendPasswordResetEmail(auth, f.email.value.trim()); say('If an account exists for that email, a reset link is on its way.'); });
@@ -118,6 +142,14 @@ const acct = document.getElementById('sh-acct');
 if (acct) {
     onAuthStateChanged(auth, u => { acct.querySelector('span').textContent = u ? 'Account' : 'Sign in'; });
     acct.addEventListener('click', e => { if (!auth.currentUser) { e.preventDefault(); openSignIn(); } });
+}
+
+// Shop header "Log in" / "Sign up" (#sh-auth); becomes an Account link once signed in.
+const authBox = document.getElementById('sh-auth');
+if (authBox) {
+    const out = authBox.innerHTML;
+    onAuthStateChanged(auth, u => { authBox.innerHTML = u ? '<a href="/account"><span>Account</span></a>' : out; });
+    authBox.addEventListener('click', e => { const b = e.target.closest('[data-auth]'); if (b) openSignIn(b.dataset.auth); });
 }
 
 // IST clock, same as the header on other pages.

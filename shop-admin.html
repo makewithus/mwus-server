@@ -23,7 +23,7 @@
         button { color: inherit; background: none; border: 0; cursor: pointer; }
         :focus-visible { outline: 1px solid #000; outline-offset: 2px; }
 
-        /* header: same as shop.html */
+        /* header: same as shop/index.html */
         #header { position: fixed; top: var(--m); left: var(--m); right: var(--m); z-index: 10; display: flex; justify-content: space-between; align-items: flex-start; color: #fff; mix-blend-mode: difference; }
         #header-title svg { height: 1.25rem; width: auto; }
         #header-right { display: flex; gap: 4rem; }
@@ -118,6 +118,7 @@
                         <label>Description<textarea name="desc" maxlength="1000"></textarea></label>
                         <label>Price (₹)<input name="price" type="number" inputmode="decimal" min="0" step="0.01" required></label>
                         <label>Image URL (optional)<input name="image" type="url" pattern="https?://.+" placeholder="https://"></label>
+                        <label>Whop checkout URL (optional, adds a "Buy on Whop" button)<input name="whopUrl" type="url" pattern="https?://.+" placeholder="https://whop.com/checkout/…"></label>
                         <label>Sort order<input name="sort" type="number" step="1" value="0" required></label>
                         <label class="sh-check"><input name="active" type="checkbox" checked> Active (visible in the shop)</label>
                         <label>Download URL (shown only to paid buyers)<input name="url" type="url" pattern="https?://.+" placeholder="https://drive.google.com/…"></label>
@@ -234,7 +235,7 @@
             editId = id;
             $('ad-p-mode').textContent = `Edit: ${p.title}`;
             pf.title.value = p.title ?? ''; pf.type.value = p.type ?? ''; pf.desc.value = p.desc ?? '';
-            pf.price.value = (p.price ?? 0) / 100; pf.image.value = p.image ?? ''; pf.sort.value = p.sort ?? 0; pf.active.checked = !!p.active;
+            pf.price.value = (p.price ?? 0) / 100; pf.image.value = p.image ?? ''; pf.sort.value = p.sort ?? 0; pf.whopUrl.value = p.whopUrl ?? ''; pf.active.checked = !!p.active;
             try { const d = (await getDoc(doc(db, 'products', id, 'private', 'delivery'))).data() ?? {}; pf.url.value = d.url ?? ''; pf.notes.value = d.notes ?? ''; }
             catch (err) { console.warn('delivery', err.code); msg(pf, 'Couldn\'t load the download URL.'); }
             pf.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -247,7 +248,7 @@
             const ref = editId ? doc(db, 'products', editId) : doc(collection(db, 'products'));
             const data = {
                 title: pf.title.value.trim(), type: pf.type.value.trim(), desc: pf.desc.value.trim(),
-                price, currency: 'INR', image: pf.image.value.trim(), active: pf.active.checked,
+                price, currency: 'INR', image: pf.image.value.trim(), whopUrl: pf.whopUrl.value.trim(), active: pf.active.checked,
                 sort: parseInt(pf.sort.value, 10) || 0, updatedAt: serverTimestamp(),
                 ...(editId ? {} : { createdAt: serverTimestamp() }),
             };
