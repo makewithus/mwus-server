@@ -4,7 +4,7 @@
 /* desktop-only views (d.js); mobile uses the .ho-wo-r list */
 .ho-wo-s_,#ho-wo-mo,#ab-co-vis-me{display:none}#ho-cp{position:absolute;bottom:var(--g);right:var(--g);color:#c9c9c9}
 /* full "makewithus" wordmark, scaled to fit before the menu */
-#header-title{width:6.75rem;height:.95rem}
+#header-title{width:7.45rem;height:.95rem}
 /* m.js intro leaves an inline opacity on the svg, which beat .is-hide on work pages */
 #logo.is-hide>svg{opacity:0!important}
 /* footer .ln_ (-1px margins) made the page 1px wider than the screen */
@@ -12,3 +12,5 @@ body{overflow-x:hidden}
 /* #fix (description + contact) had no mobile styles and ran edge to edge */
 #fix{padding:1.5rem var(--m-x) 2.5rem}#fix-de{margin-bottom:1rem}
 #fix .ln,#fix .l>div{transform:none}
+
+#header-shop{top:2em}

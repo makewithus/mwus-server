@@ -148,7 +148,7 @@ if (acct) {
 const authBox = document.getElementById('sh-auth');
 if (authBox) {
     const out = authBox.innerHTML;
-    onAuthStateChanged(auth, u => { authBox.innerHTML = u ? '<a href="/account"><span>Account</span></a>' : out; });
+    onAuthStateChanged(auth, u => { authBox.innerHTML = u ? '<a href="/account.html"><span>Account</span></a>' : out; });
     authBox.addEventListener('click', e => { const b = e.target.closest('[data-auth]'); if (b) openSignIn(b.dataset.auth); });
 }
 
