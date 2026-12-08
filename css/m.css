@@ -14,3 +14,4 @@ body{overflow-x:hidden}
 #fix .ln,#fix .l>div{transform:none}
 
 #header-shop{top:2em}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(var(--m-y) * 2 + 3.2rem);background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);pointer-events:none;z-index:9996}
