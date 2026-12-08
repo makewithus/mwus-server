@@ -507,3 +507,8 @@
 /* "Other country" / "Custom budget" inputs revealed under their select */
 .cd-select + .cd-input { margin-top: 0.6rem; }
 .cd-input[hidden] { display: none; }
+
+/* Stacked backdrop blurs (navbar band + this overlay) glitch in Chromium: drop the band's blur while the overlay covers it,
+   and keep the overlay on its own compositor layer. */
+body:has(#contact-drawer-overlay.is-active)::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+#contact-drawer-overlay { will-change: opacity; transform: translateZ(0); }

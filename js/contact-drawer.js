@@ -362,6 +362,20 @@
     const clientBudget = bindReveal('cd-c-budget', 'cd-c-budget-custom', 'Custom');
     const investorCountry = bindReveal('cd-i-country', 'cd-i-country-other', 'Other');
 
+    // Static site, no server: Formspree forwards the submission to the inbox.
+    function sendToInbox(subject, replyTo, fields) {
+      return fetch('https://formspree.io/f/xkjbgywg', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ _subject: subject, _replyto: replyTo, ...fields })
+      }).then((r) => r.json().catch(() => ({})).then((j) => { if (!r.ok || j.ok === false) throw new Error((j.errors && j.errors.map((e) => e.message).join(', ')) || r.status); }));
+    }
+    const sendFailed = (btn, origText) => {
+      btn.disabled = false;
+      btn.innerHTML = origText;
+      alert('Sorry, your message could not be sent. Please try again or email contact@makewithus.in directly.');
+    };
+
     // Client Form Submission
     const clientForm = document.getElementById('cd-client-form');
     const clientSuccess = document.getElementById('cd-client-success');
@@ -382,14 +396,14 @@
         const budget = clientBudget.value();
         const message = document.getElementById('cd-c-message').value;
 
-        console.log('[makewithus] Client enquiry submitted:', { services, name, email, company, country, budget, message });
-
-        setTimeout(() => {
-          clientForm.style.display = 'none';
-          clientSuccess.classList.add('is-active');
-          btn.disabled = false;
-          btn.innerHTML = origText;
-        }, 600);
+        sendToInbox(`Client Enquiry: ${name}`, email, { Form: 'Client Enquiry', Name: name, Email: email, Company: company, Country: country, Budget: budget, Services: services.join(', '), Message: message })
+          .then(() => {
+            clientForm.style.display = 'none';
+            clientSuccess.classList.add('is-active');
+            btn.disabled = false;
+            btn.innerHTML = origText;
+          })
+          .catch((err) => { console.warn('[makewithus] client enquiry', err); sendFailed(btn, origText); });
       });
     }
 
@@ -413,14 +427,14 @@
         const range = document.getElementById('cd-i-range').value;
         const note = document.getElementById('cd-i-note').value;
 
-        console.log('[makewithus] Investor proposal submitted:', { investorType, name, email, firm, country, range, note });
-
-        setTimeout(() => {
-          investorForm.style.display = 'none';
-          investorSuccess.classList.add('is-active');
-          btn.disabled = false;
-          btn.innerHTML = origText;
-        }, 600);
+        sendToInbox(`Investors & Collaborators: ${name}`, email, { Form: 'Investors & Collaborators', Type: investorType, Name: name, Email: email, Firm: firm, Country: country, Range: range, Note: note })
+          .then(() => {
+            investorForm.style.display = 'none';
+            investorSuccess.classList.add('is-active');
+            btn.disabled = false;
+            btn.innerHTML = origText;
+          })
+          .catch((err) => { console.warn('[makewithus] investor proposal', err); sendFailed(btn, origText); });
       });
     }
 
