@@ -219,7 +219,7 @@
                 const snap = await getDocs(collection(db, 'products'));
                 products = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0));
                 box.innerHTML = products.length ? `<div class="ac-list" style="--cols: 5fr 2fr 2fr 1fr 2fr">${products.map(p => `
-                    <div class="ac-row"><span>${esc(p.title)}</span><span>${inr(p.price)}</span><span class="ac-mute">${p.active ? 'Active' : 'Inactive'}</span><span class="ac-mute">${esc(p.sort)}</span><div class="ad-acts"><button type="button" data-edit="${esc(p.id)}">Edit</button></div></div>`).join('')}</div>`
+                    <div class="ac-row"><span>${esc(p.title)}</span><span>${inr(p.price)}</span><span class="ac-mute">${p.active ? 'Active' : 'Inactive'}</span><span class="ac-mute">${esc(p.sort)}</span><div class="ad-acts"><button type="button" data-edit="${esc(p.id)}">Edit</button><button type="button" data-pdel="${esc(p.id)}">Delete</button></div></div>`).join('')}</div>`
                     : '<p class="sh-empty">No products yet. Add the first one below.</p>';
             } catch (e) {
                 console.warn('products', e.code);
@@ -229,6 +229,16 @@
         function resetProduct() { editId = null; pf.reset(); $('ad-p-mode').textContent = 'New product'; msg(pf, ''); }
         $('ad-p-new').onclick = resetProduct;
         $('ad-products').addEventListener('click', async e => {
+            const del = e.target.closest('[data-pdel]');
+            if (del) {
+                const p = products.find(x => x.id === del.dataset.pdel);
+                if (!p || !confirm(`Delete "${p.title}"? It disappears from the shop. Buyers who already paid keep their download in /account.`)) return;
+                del.disabled = true;
+                // Only the product doc: private/delivery stays so paid buyers keep their download link.
+                try { await deleteDoc(doc(db, 'products', p.id)); if (editId === p.id) resetProduct(); loadProducts(); }
+                catch (err) { console.warn('delete product', err.code); del.disabled = false; alert('Delete failed. Refresh and try again.'); }
+                return;
+            }
             const id = e.target.closest('[data-edit]')?.dataset.edit;
             const p = products.find(x => x.id === id);
             if (!p) return;
