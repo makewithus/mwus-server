@@ -1,0 +1,8 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/work/talakashjal", "destination": "/work/thalakashjal", "permanent": true },
+    { "source": "/work/talakashjal.html", "destination": "/work/thalakashjal", "permanent": true }
+  ]
+}
