@@ -32,7 +32,15 @@
         #header-menu span, #header-contact { position: relative; }
         #header-menu span::after, #header-contact::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; border-bottom: 1.34px solid; transform: scaleX(0); transform-origin: right; transition: transform .8s var(--ease); }
         #header-menu a:hover span::after, #header-menu a.is-on span::after, #header-contact:hover::after { transform: scaleX(1); transform-origin: left; }
-        @media (max-width: 768px) { #header { flex-direction: column; gap: 1rem; } #header-right { gap: 2rem; } #header-time { display: none; } }
+        @media (max-width: 768px) {
+            /* mobile header: Work, About, Shop + time on one line like the other pages; account + contact on the line below */
+            #header { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: .5rem 0; } #header-right, #header-menu { display: contents; }
+            #header-title { margin-right: auto; } #header-menu > a:nth-child(1) { order: 1; } #header-menu > a:nth-child(2) { order: 2; }
+            #header #header-shop { order: 3; position: relative; left: auto; transform: none; } #header #header-shop .nav-ring { display: none; }
+            #header-shop span { position: relative; } #header-shop span::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; border-bottom: 1.34px solid; transform: scaleX(0); transform-origin: right; transition: transform .8s var(--ease); } #header-shop:hover span::after { transform: scaleX(1); transform-origin: left; }
+            #header-time { order: 4; margin-left: 1.6rem; } #header::after { content: ""; order: 5; flex-basis: 100%; }
+            #sh-acct { order: 6; margin-left: auto; } #sh-acct::after { content: none !important; } #header-contact_ { order: 7; margin-left: 1.6rem; }
+        }
 
         main { padding: 12rem var(--m) 0; min-height: 100svh; display: flex; flex-direction: column; }
         .sh-hd { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--g); padding-bottom: 5rem; }
