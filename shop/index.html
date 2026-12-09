@@ -91,6 +91,7 @@
         #sh-pre { position: fixed; inset: 0; z-index: 20; background: #000; color: #fff; transition: opacity .3s var(--ease); }
         #sh-pre span { position: absolute; right: var(--m); top: 50%; transform: translateY(-50%); }
         #sh-pre.is-out { opacity: 0; pointer-events: none; }
+        #sh-pre img { position: absolute; top: 50%; left: 50%; width: 13rem; height: auto; opacity: 0; transform: translate(-50%, -50%) scale(.6) rotate(-8deg); }
 
         footer { margin-top: auto; padding: 15rem 0 var(--m); display: flex; justify-content: flex-end; gap: 4rem; color: #707070; }
 
@@ -115,14 +116,17 @@
 </head>
 
 <body>
-    <div id="sh-pre" aria-hidden="true"><span>00</span></div>
+    <div id="sh-pre" aria-hidden="true"><span>00</span><img src="/logo/mwuslogo.png" alt=""></div>
     <script>
         (() => {
-            const pre = document.getElementById('sh-pre'), n = pre.firstChild, t0 = performance.now();
+            const pre = document.getElementById('sh-pre'), n = pre.firstChild, logo = pre.querySelector('img'), t0 = performance.now();
             if (matchMedia('(prefers-reduced-motion: reduce)').matches) return pre.remove();
             const tick = t => {
                 const k = Math.min((t - t0) / 1500, 1), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
                 n.textContent = String(Math.round(e * 100)).padStart(2, '0');
+                // Same logo entrance as the home loader: grow from 0.6 and untilt from -8deg.
+                logo.style.opacity = Math.min(1, e * 1.5);
+                logo.style.transform = `translate(-50%, -50%) scale(${.6 + .4 * e}) rotate(${-8 * (1 - e)}deg)`;
                 if (k < 1) return requestAnimationFrame(tick);
                 pre.classList.add('is-out');
                 setTimeout(() => pre.remove(), 400);
